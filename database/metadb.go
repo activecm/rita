@@ -152,6 +152,7 @@ func (server *ServerConn) createMetaDatabaseMinMaxTable() error {
 		)
 		ENGINE = AggregatingMergeTree()
 		PRIMARY KEY (database, beacon)
+		SETTINGS allow_dimensions_outside_sorting_key = 1
 	`)
 	if err != nil {
 		return err

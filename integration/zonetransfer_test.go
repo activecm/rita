@@ -57,6 +57,14 @@ func (it *ZoneTransferSuite) TestRecordZoneTransferPerformed() {
 	db, err := database.ConnectToServer(context.Background(), it.cfg)
 	require.NoError(t, err)
 
+	// performed_zone_transfers has a 90 day ttl
+	// clickhouse drops rows that are older than the ttl during insert instead of at the next merge,
+	// so use timestamps within the ttl time frame
+	now := time.Now().UTC().Truncate(time.Second)
+	firstTS := now.Add(-2 * time.Hour)
+	newerTS := now.Add(-1 * time.Hour)
+	olderTS := now.Add(-3 * time.Hour)
+
 	tests := []struct {
 		label         string
 		toCreate      zonetransfer.PerformedZoneTransfer
@@ -66,7 +74,7 @@ func (it *ZoneTransferSuite) TestRecordZoneTransferPerformed() {
 		{
 			label: "First entry should return itself",
 			toCreate: zonetransfer.PerformedZoneTransfer{
-				PerformedAt: time.Unix(1515531081, 0).UTC(),
+				PerformedAt: firstTS,
 				DomainName:  "bug.corp.",
 				NameServer:  "dc1.bug.corp:53",
 				Serial:      100,
@@ -78,7 +86,7 @@ func (it *ZoneTransferSuite) TestRecordZoneTransferPerformed() {
 		{
 			label: "Newer timestamp should return itself",
 			toCreate: zonetransfer.PerformedZoneTransfer{
-				PerformedAt: time.Unix(1615531081, 0).UTC(),
+				PerformedAt: newerTS,
 				DomainName:  "bug.corp.",
 				NameServer:  "dc1.bug.corp:53",
 				Serial:      100,
@@ -89,7 +97,7 @@ func (it *ZoneTransferSuite) TestRecordZoneTransferPerformed() {
 		{
 			label: "Older timestamp shouldn't return itself",
 			toCreate: zonetransfer.PerformedZoneTransfer{
-				PerformedAt: time.Unix(1415531081, 0).UTC(),
+				PerformedAt: olderTS,
 				DomainName:  "bug.corp.",
 				NameServer:  "dc1.bug.corp:53",
 				Serial:      100,
@@ -101,7 +109,7 @@ func (it *ZoneTransferSuite) TestRecordZoneTransferPerformed() {
 			label:        "It should filter by domain name and name server",
 			changeConfig: true,
 			toCreate: zonetransfer.PerformedZoneTransfer{
-				PerformedAt: time.Unix(1415531081, 0).UTC(),
+				PerformedAt: olderTS,
 				DomainName:  "bug2.corp2.",
 				NameServer:  "dc1.bug2.corp2:53",
 				Serial:      100,

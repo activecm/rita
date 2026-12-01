@@ -109,8 +109,9 @@ func (c *CmdTestSuite) SetupClickHouse(t *testing.T) {
 
 	// create ClickHouse container
 	ctx := context.Background()
-	clickHouseContainer, err := cl.RunContainer(ctx,
-		testcontainers.WithImage(fmt.Sprintf("clickhouse/clickhouse-server:%s-alpine", version)),
+	clickHouseContainer, err := cl.Run(ctx,
+		fmt.Sprintf("clickhouse/clickhouse-server:%s-alpine", version),
+		testcontainers.WithEnv(map[string]string{"CLICKHOUSE_SKIP_USER_SETUP": "1"}),
 		cl.WithUsername("default"),
 		cl.WithPassword(""),
 		cl.WithDatabase("default"),
