@@ -705,11 +705,11 @@ func (analyzer *Analyzer) ScoopDNS(ctx context.Context, bars *tea.Program) error
 			HAVING subdomain_count >= {subdomain_threshold:Int32}
 		),
 		historical AS (
-			SELECT min(first_seen) AS first_seen, cutToFirstSignificantSubdomain(fqdn) as tld 
-			-- SELECT minMerge(first_seen) AS first_seen, cutToFirstSignificantSubdomain(fqdn) as tld 
-			FROM metadatabase.historical_first_seen
-			INNER JOIN totaled_exploded USING tld
-			GROUP BY tld
+			SELECT min(hfs.first_seen) AS first_seen, te.tld AS tld
+			-- SELECT minMerge(first_seen) AS first_seen, cutToFirstSignificantSubdomain(fqdn) as tld
+			FROM metadatabase.historical_first_seen hfs
+			INNER JOIN totaled_exploded te ON cutToFirstSignificantSubdomain(hfs.fqdn) = te.tld
+			GROUP BY te.tld
 		)
 		-- get the subdomain counts and the last seen count for each tld
 		SELECT e.tld AS tld, e.subdomain_count as subdomain_count, 

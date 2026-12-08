@@ -84,8 +84,9 @@ func (s *ViewerTestSuite) SetupClickHouse(t *testing.T) {
 	require.NotEmpty(t, version, "CLICKHOUSE_VERSION environment variable must be set")
 
 	ctx := context.Background()
-	clickHouseContainer, err := clickhouse.RunContainer(ctx,
-		testcontainers.WithImage(fmt.Sprintf("clickhouse/clickhouse-server:%s-alpine", version)),
+	clickHouseContainer, err := clickhouse.Run(ctx,
+		fmt.Sprintf("clickhouse/clickhouse-server:%s-alpine", version),
+		testcontainers.WithEnv(map[string]string{"CLICKHOUSE_SKIP_USER_SETUP": "1"}),
 		clickhouse.WithUsername("default"),
 		clickhouse.WithPassword(""),
 		clickhouse.WithDatabase("default"),

@@ -324,7 +324,7 @@ func BuildResultsQuery(filter *Filter, currentPage, pageSize int, minTimestamp t
 		}
 
 		if filter.Subdomains.Value != "" && filter.Subdomains.Operator != "" {
-			havingConditions = append(havingConditions, "subdomain_count "+filter.Subdomains.Operator+" {subdomains:Int64}")
+			havingConditions = append(havingConditions, "subdomains "+filter.Subdomains.Operator+" {subdomains:Int64}")
 			params["subdomains"] = filter.Subdomains.Value
 		}
 
