@@ -34,6 +34,7 @@ type Analyzer struct {
 	firstSeenMaxTS  time.Time
 
 	writer *database.BulkWriter
+	quiet  bool
 }
 
 type ThreatMixtape struct {
@@ -80,7 +81,7 @@ type ThreatMixtape struct {
 }
 
 // NewAnalyzer returns a new Analyzer object
-func NewAnalyzer(db *database.DB, cfg *config.Config, importID util.FixedString, minTS, maxTS, minTSBeacon, maxTSBeacon time.Time, useCurrentTime bool, skipBeaconing bool) (*Analyzer, error) {
+func NewAnalyzer(db *database.DB, cfg *config.Config, importID util.FixedString, minTS, maxTS, minTSBeacon, maxTSBeacon time.Time, useCurrentTime bool, skipBeaconing bool, quiet bool) (*Analyzer, error) {
 
 	// create a rate limiter to control the rate of writing to the database
 	limiter := rate.NewLimiter(5, 5)
@@ -110,6 +111,7 @@ func NewAnalyzer(db *database.DB, cfg *config.Config, importID util.FixedString,
 		networkSize:     networkSize,
 		UconnChan:       make(chan AnalysisResult),
 		writer:          database.NewBulkWriter(db, cfg, workers, db.GetSelectedDB(), "threat_mixtape", "INSERT INTO {database:Identifier}.threat_mixtape", limiter, false),
+		quiet:           quiet,
 	}, nil
 }
 

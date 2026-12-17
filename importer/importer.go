@@ -64,6 +64,7 @@ type Importer struct {
 	startWritersCallback     func(int)
 	closeWritersCallback     func()
 	markFileImportedCallback func(util.FixedString, util.FixedString, string) error
+	quiet                    bool
 }
 
 type EntryChans struct {
@@ -126,7 +127,7 @@ type WaitGroups struct {
 }
 
 // NewImporter creates and returns a new Importer object
-func NewImporter(db *database.DB, cfg *config.Config, importStartedAt time.Time, numDigesters int, numParsers int, numWriters int) (*Importer, error) {
+func NewImporter(db *database.DB, cfg *config.Config, importStartedAt time.Time, numDigesters int, numParsers int, numWriters int, quiet bool) (*Importer, error) {
 	logger := zlog.GetLogger()
 
 	// create channels to hold the network traffic entries
@@ -168,7 +169,11 @@ func NewImporter(db *database.DB, cfg *config.Config, importStartedAt time.Time,
 	}
 
 	// create progressBar bar
-	progressBar := mpb.New(mpb.WithWidth(64))
+	progressBarOpts := []mpb.ContainerOption{mpb.WithWidth(64)}
+	if quiet {
+		progressBarOpts = append(progressBarOpts, mpb.WithOutput(nil))
+	}
+	progressBar := mpb.New(progressBarOpts...)
 
 	// set the overall db import start time
 	db.ImportStartedAt = importStartedAt
@@ -207,6 +212,7 @@ func NewImporter(db *database.DB, cfg *config.Config, importStartedAt time.Time,
 		startWritersCallback:     logWriters.startWriters,
 		closeWritersCallback:     logWriters.closeWriters,
 		markFileImportedCallback: db.MarkFileImportedInMetaDB,
+		quiet:                    quiet,
 	}, nil
 }
 
@@ -590,7 +596,7 @@ func (importer *Importer) season() error {
 		progressbar.NewBar(sslBarName, sslID, progress.New(gradient)),
 		progressbar.NewBar(httpBarName, httpID, progress.New(gradient)))
 	spinners = append(spinners, progressbar.NewSpinner("Sifting IP connections...", connSpinnerID))
-	bars := progressbar.New(ctx, barList, spinners)
+	bars := progressbar.New(ctx, barList, spinners, importer.quiet)
 
 	linkingErrGroup.Go(func() error {
 		_, err := bars.Run()

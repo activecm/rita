@@ -8,7 +8,6 @@ import (
 	"github.com/activecm/rita/v5/constants"
 	"github.com/activecm/rita/v5/database"
 	"github.com/activecm/rita/v5/importer"
-	"github.com/activecm/rita/v5/progressbar"
 	"github.com/activecm/rita/v5/util"
 
 	iofs "io/fs"
@@ -119,6 +118,9 @@ func (c *CmdTestSuite) TestImportCommand() {
 	// texts shown next to rendered progress bars during import
 	progressOutput := []string{"Sifting IP connections", "Connection Analysis", "Seasoning", "DNS Analysis"}
 
+	// glyphs drawn by the mpb log parsing bar and the bubbletea progress bars                                                                                                          |
+	barGlyphs := []string{"Log Parsing", "╢", "╟", "▌", "█", "░"}
+
 	tests := []struct {
 		name           string
 		args           []string
@@ -167,10 +169,6 @@ func (c *CmdTestSuite) TestImportCommand() {
 			// point the config loaded by the command to the test clickhouse container
 			t.Setenv("DB_ADDRESS", c.clickhouseConnection)
 
-			// set quiet mode to the opposite value to verify that the command sets it from the flag
-			progressbar.QuietMode = !test.expectedQuiet
-			t.Cleanup(func() { progressbar.QuietMode = false })
-
 			// create a new app and context
 			app, ctx := setupTestApp(commands, flags)
 
@@ -185,11 +183,13 @@ func (c *CmdTestSuite) TestImportCommand() {
 			})
 
 			require.NoError(t, err, "running import command should not produce an error")
-			require.Equal(t, test.expectedQuiet, progressbar.QuietMode, "quiet mode should match expected value")
 
 			if test.expectedQuiet {
 				for _, text := range progressOutput {
 					require.NotContains(t, output, text, "progress bars should not be rendered in quiet mode")
+				}
+				for _, glyph := range barGlyphs {
+				require.NotContains(t, output, glyph, "progress bar glyphs should not be rendered in quiet mode")
 				}
 				require.NotContains(t, output, "\x1b[", "terminal escape sequences should not be written in quiet mode")
 			} else {
@@ -446,7 +446,7 @@ func (c *CmdTestSuite) TestRunImportCmd() {
 				}
 
 				// run the import command
-				importResults, err := cmd.RunImportCmd(importStartedAt, c.cfg, tc.afs, db.logDir, db.name, db.rolling, db.rebuild)
+				importResults, err := cmd.RunImportCmd(importStartedAt, c.cfg, tc.afs, db.logDir, db.name, db.rolling, db.rebuild, false)
 
 				// check if we expect an error
 				if db.expectedError != nil {
@@ -642,7 +642,7 @@ func (c *CmdTestSuite) TestRollingLogsBeingAddedToSameFolder() {
 				createMockZeekProtoLogs(t, afs, "/logs", importCase.httpLogs, true, "host")
 				createMockZeekProtoLogs(t, afs, "/logs", importCase.sslLogs, true, "server_name")
 
-				results, err := cmd.RunImportCmd(time.Now(), c.cfg, afs, "/logs", "test_rolling_same_folder", true, true)
+				results, err := cmd.RunImportCmd(time.Now(), c.cfg, afs, "/logs", "test_rolling_same_folder", true, true, false)
 
 				// check if we expect an error
 				if tc.expectedError != nil {

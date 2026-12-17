@@ -37,7 +37,7 @@ func TestValidTSV(t *testing.T) {
 	validTSVSuite.server = server
 
 	// // import data
-	results, err := cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/valid_tsv", "dnscat2_ja3_strobe", false, false)
+	results, err := cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/valid_tsv", "dnscat2_ja3_strobe", false, false, false)
 	require.NoError(t, err)
 	validTSVSuite.importResults = results
 
@@ -66,7 +66,7 @@ func TestValidJSON(t *testing.T) {
 	cfg.Env.DBConnection = dockerInfo.clickhouseConnection
 
 	// // import data
-	results, err := cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/valid_json", "dnscat2_ja3_strobe_json", false, false)
+	results, err := cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/valid_json", "dnscat2_ja3_strobe_json", false, false, false)
 	require.NoError(t, err)
 	validJSONSuite.importResults = results
 
@@ -615,7 +615,7 @@ func TestTSVLogFieldParsing(t *testing.T) {
 	cfg.Filtering.FilterExternalToInternal = false
 
 	// import data
-	_, err = cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/open_conns/open", "test_tsv_field_parsing", false, false)
+	_, err = cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/open_conns/open", "test_tsv_field_parsing", false, false, false)
 	require.NoError(t, err)
 
 	// connect to database
@@ -646,7 +646,7 @@ func TestJSONLogFieldParsing(t *testing.T) {
 	cfg.Env.DBConnection = dockerInfo.clickhouseConnection
 
 	// import data
-	_, err = cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/json_with_all_fields", "json_with_all_fields", false, false)
+	_, err = cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/json_with_all_fields", "json_with_all_fields", false, false, false)
 	require.NoError(t, err)
 
 	// connect to database

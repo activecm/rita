@@ -70,7 +70,7 @@ func (it *ThreatIntelSuite) TestFileFeeds() {
 
 	fs := afero.NewOsFs()
 	// // import data
-	_, err = cmd.RunImportCmd(time.Now(), cfg, fs, "../test_data/valid_json", dbName, false, true)
+	_, err = cmd.RunImportCmd(time.Now(), cfg, fs, "../test_data/valid_json", dbName, false, true, false)
 	require.NoError(t, err)
 
 	// connect to database
@@ -120,7 +120,7 @@ func (it *ThreatIntelSuite) TestOnlineFeeds() {
 
 	fs := afero.NewOsFs()
 	// // import data
-	_, err = cmd.RunImportCmd(time.Now(), cfg, fs, "../test_data/valid_json", dbName, false, true)
+	_, err = cmd.RunImportCmd(time.Now(), cfg, fs, "../test_data/valid_json", dbName, false, true, false)
 	require.NoError(t, err)
 
 	// connect to database

@@ -98,21 +98,21 @@ func TestImportTracking(t *testing.T) {
 
 	// ROLLING IMPORT
 	// new import
-	_, err = cmd.RunImportCmd(time.Now(), cfg, afs, TestDataPath+"/open_conns/closed", "test_import_rolling", true, false)
+	_, err = cmd.RunImportCmd(time.Now(), cfg, afs, TestDataPath+"/open_conns/closed", "test_import_rolling", true, false, false)
 	require.NoError(t, err, "new rolling import should succeed")
 	// connect to database
 	_, err = database.ConnectToDB(context.Background(), "test_import_rolling", cfg, nil)
 	require.NoError(t, err)
 
 	// import another folder
-	_, err = cmd.RunImportCmd(time.Now(), cfg, afero.NewOsFs(), TestDataPath+"/open_conns/open", "test_import_rolling", true, false)
+	_, err = cmd.RunImportCmd(time.Now(), cfg, afero.NewOsFs(), TestDataPath+"/open_conns/open", "test_import_rolling", true, false, false)
 	require.NoError(t, err, "importing another folder to a rolling database should succeed")
 	// connect to database
 	_, err = database.ConnectToDB(context.Background(), "test_import_rolling", cfg, nil)
 	require.NoError(t, err)
 
 	// rebuild dataset
-	_, err = cmd.RunImportCmd(time.Now(), cfg, afero.NewOsFs(), TestDataPath+"/open_conns/open", "test_import_rolling", true, true)
+	_, err = cmd.RunImportCmd(time.Now(), cfg, afero.NewOsFs(), TestDataPath+"/open_conns/open", "test_import_rolling", true, true, false)
 	require.NoError(t, err, "importing same folder to a rebuilt rolling database should succeed")
 	// connect to database
 	_, err = database.ConnectToDB(context.Background(), "test_import_rolling", cfg, nil)
@@ -120,35 +120,35 @@ func TestImportTracking(t *testing.T) {
 
 	// ***************************************************************************
 	// NON-ROLLING IMPORT
-	_, err = cmd.RunImportCmd(time.Now(), cfg, afero.NewOsFs(), TestDataPath+"/open_conns/closed", "test_import_nonrolling", false, true)
+	_, err = cmd.RunImportCmd(time.Now(), cfg, afero.NewOsFs(), TestDataPath+"/open_conns/closed", "test_import_nonrolling", false, true, false)
 	require.NoError(t, err, "new non-rolling import should succeed")
 	// connect to database
 	_, err = database.ConnectToDB(context.Background(), "test_import_nonrolling", cfg, nil)
 	require.NoError(t, err)
 
 	// import another folder
-	_, err = cmd.RunImportCmd(time.Now(), cfg, afero.NewOsFs(), TestDataPath+"/open_conns/closed", "test_import_nonrolling", false, false)
+	_, err = cmd.RunImportCmd(time.Now(), cfg, afero.NewOsFs(), TestDataPath+"/open_conns/closed", "test_import_nonrolling", false, false, false)
 	require.Error(t, err, "importing another folder to a non-rolling database should not succeed")
 	// connect to database
 	_, err = database.ConnectToDB(context.Background(), "test_import_nonrolling", cfg, nil)
 	require.NoError(t, err)
 
 	// rebuild dataset
-	_, err = cmd.RunImportCmd(time.Now(), cfg, afero.NewOsFs(), TestDataPath+"/open_conns/closed", "test_import_nonrolling", false, true)
+	_, err = cmd.RunImportCmd(time.Now(), cfg, afero.NewOsFs(), TestDataPath+"/open_conns/closed", "test_import_nonrolling", false, true, false)
 	require.NoError(t, err, "importing same folder to a rebuilt non-rolling database should succeed")
 	// connect to database
 	_, err = database.ConnectToDB(context.Background(), "test_import_nonrolling", cfg, nil)
 	require.NoError(t, err)
 
 	// rebuild dataset & convert to rolling
-	_, err = cmd.RunImportCmd(time.Now(), cfg, afero.NewOsFs(), TestDataPath+"/open_conns/open", "test_import_nonrolling", true, true)
+	_, err = cmd.RunImportCmd(time.Now(), cfg, afero.NewOsFs(), TestDataPath+"/open_conns/open", "test_import_nonrolling", true, true, false)
 	require.NoError(t, err, "importing once to a non-rolling database converted to a rolling database should succeed")
 	// connect to database
 	_, err = database.ConnectToDB(context.Background(), "test_import_nonrolling", cfg, nil)
 	require.NoError(t, err)
 
 	// import again to rolling dataset
-	_, err = cmd.RunImportCmd(time.Now(), cfg, afero.NewOsFs(), TestDataPath+"/open_conns/closed", "test_import_nonrolling", true, true)
+	_, err = cmd.RunImportCmd(time.Now(), cfg, afero.NewOsFs(), TestDataPath+"/open_conns/closed", "test_import_nonrolling", true, true, false)
 	require.NoError(t, err, "importing twice to a converted rolling database should succeed")
 	// connect to database
 	_, err = database.ConnectToDB(context.Background(), "test_import_nonrolling", cfg, nil)
@@ -183,7 +183,7 @@ func TestMinMaxTimestamps(t *testing.T) {
 	t.Run("Open Dataset", func(t *testing.T) {
 
 		// open dataset
-		results, err := cmd.RunImportCmd(time.Now(), cfg, afs, TestDataPath+"/open_conns/open", "test_minmax_open", false, true)
+		results, err := cmd.RunImportCmd(time.Now(), cfg, afs, TestDataPath+"/open_conns/open", "test_minmax_open", false, true, false)
 		require.NoError(t, err, "import should succeed")
 
 		// connect to database
@@ -227,7 +227,7 @@ func TestMinMaxTimestamps(t *testing.T) {
 	t.Run("Closed Dataset", func(t *testing.T) {
 
 		// closed dataset
-		results, err := cmd.RunImportCmd(time.Now(), cfg, afs, TestDataPath+"/valid_tsv", "test_minmax", false, true)
+		results, err := cmd.RunImportCmd(time.Now(), cfg, afs, TestDataPath+"/valid_tsv", "test_minmax", false, true, false)
 		require.NoError(t, err, "import should succeed")
 
 		// connect to database
@@ -308,14 +308,14 @@ func TestMetaDatabase(t *testing.T) {
 
 	// import a dataset
 	dbName := "test_metadb"
-	results, err := cmd.RunImportCmd(time.Now(), cfg, afs, TestDataPath+"/valid_tsv", dbName+"_tsv", false, true)
+	results, err := cmd.RunImportCmd(time.Now(), cfg, afs, TestDataPath+"/valid_tsv", dbName+"_tsv", false, true, false)
 	require.NoError(t, err, "import should succeed")
 	importID := results.ImportID[0]
 
 	// import a few other datasets for testing multiple metadb entries
-	_, err = cmd.RunImportCmd(time.Now(), cfg, afs, TestDataPath+"/valid_json", dbName+"_json", false, true)
+	_, err = cmd.RunImportCmd(time.Now(), cfg, afs, TestDataPath+"/valid_json", dbName+"_json", false, true, false)
 	require.NoError(t, err, "import should succeed")
-	_, err = cmd.RunImportCmd(time.Now(), cfg, afs, TestDataPath+"/open_conns/open", dbName+"_open", false, true)
+	_, err = cmd.RunImportCmd(time.Now(), cfg, afs, TestDataPath+"/open_conns/open", dbName+"_open", false, true, false)
 	require.NoError(t, err, "import should succeed")
 
 	// connect to metadatabase

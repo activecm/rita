@@ -134,7 +134,7 @@ func TestExternalToInternalPrevalence(t *testing.T) {
 	cfg.Filtering.FilterExternalToInternal = false
 
 	// import data
-	_, err = cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/valid_tsv", "dnscat2_ja3_strobe_external", false, false)
+	_, err = cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/valid_tsv", "dnscat2_ja3_strobe_external", false, false, false)
 	require.NoError(t, err)
 
 	// connect to database

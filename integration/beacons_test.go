@@ -212,7 +212,7 @@ func TestProxyBeacons(t *testing.T) {
 	cfg.Env.DBConnection = dockerInfo.clickhouseConnection
 
 	// import data
-	_, err = cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/proxy", "test_proxy_beacons", false, false)
+	_, err = cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/proxy", "test_proxy_beacons", false, false, false)
 	require.NoError(t, err)
 
 	// connect to database

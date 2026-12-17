@@ -32,7 +32,7 @@ func TestProxyRolling(t *testing.T) {
 	require.True(t, cfg.Filtering.FilterExternalToInternal)
 
 	// // import data
-	results, err := cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/proxy_rolling", "proxy_rolling", false, true)
+	results, err := cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/proxy_rolling", "proxy_rolling", false, true, false)
 	require.NoError(t, err)
 	proxyRollingSuite.importResults = results
 

@@ -22,7 +22,7 @@ func (d *DatabaseTestSuite) TestConnectToDB() {
 	// create and connect to a new database
 	d.Run("Connect to Existing Database", func() {
 		t := d.T()
-		_, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/valid_tsv", "testDB", false, false)
+		_, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/valid_tsv", "testDB", false, false, false)
 		require.NoError(t, err, "importing data should not produce an error")
 
 		db, err := database.ConnectToDB(context.Background(), "testDB", d.cfg, nil)
@@ -66,7 +66,7 @@ func (d *DatabaseTestSuite) TestMinMaxTimestamps() {
 	d.Run("24 Hour Dataset", func() {
 		t := d.T()
 		// import a dataset with 24 hours of data
-		results, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/valid_tsv", "testDB", false, false)
+		results, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/valid_tsv", "testDB", false, false, false)
 		require.NoError(t, err, "importing data should not produce an error")
 
 		// connect to the database
@@ -110,7 +110,7 @@ func (d *DatabaseTestSuite) TestMinMaxTimestamps() {
 	d.Run("Less Than 24 Hours of Data", func() {
 		t := d.T()
 		// import a dataset with < 24 hours of data
-		results, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/proxy_rolling", "testDB", false, false)
+		results, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/proxy_rolling", "testDB", false, false, false)
 		require.NoError(t, err, "importing data should not produce an error")
 
 		// connect to the database
@@ -207,7 +207,7 @@ func (d *DatabaseTestSuite) TestMinMaxTimestamps() {
 		require.NoError(t, err, "closing file should not produce an error")
 
 		// import the mock data
-		results, err := cmd.RunImportCmd(time.Now(), d.cfg, afs, directory, "testDB", false, false)
+		results, err := cmd.RunImportCmd(time.Now(), d.cfg, afs, directory, "testDB", false, false, false)
 		require.NoError(t, err, "importing data should not produce an error")
 
 		// connect to the database
@@ -304,7 +304,7 @@ func (d *DatabaseTestSuite) TestMinMaxTimestamps() {
 		require.NoError(t, err, "closing file should not produce an error")
 
 		// import the mock data
-		results, err := cmd.RunImportCmd(time.Now(), d.cfg, afs, directory, "testDB", true, false)
+		results, err := cmd.RunImportCmd(time.Now(), d.cfg, afs, directory, "testDB", true, false, false)
 		require.NoError(t, err, "importing data should not produce an error")
 
 		// connect to the database
@@ -398,7 +398,7 @@ func (d *DatabaseTestSuite) TestMinMaxTimestamps() {
 		require.NoError(t, err, "closing file should not produce an error")
 
 		// import the mock data
-		results, err := cmd.RunImportCmd(time.Now(), d.cfg, afs, directory, "testDB", true, false)
+		results, err := cmd.RunImportCmd(time.Now(), d.cfg, afs, directory, "testDB", true, false, false)
 		require.NoError(t, err, "importing data should not produce an error")
 
 		// connect to the database
@@ -498,7 +498,7 @@ func (d *DatabaseTestSuite) TestGetNetworkSize() {
 	d.Run("Valid TSV Dataset", func() {
 		t := d.T()
 		// import a dataset
-		_, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/valid_tsv", "testDB", false, false)
+		_, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/valid_tsv", "testDB", false, false, false)
 		require.NoError(t, err, "importing data should not produce an error")
 
 		// connect to the database
@@ -581,7 +581,7 @@ func (d *DatabaseTestSuite) TestGetNetworkSize() {
 		require.NoError(t, err, "closing file should not produce an error")
 
 		// import the mock data
-		_, err = cmd.RunImportCmd(time.Now(), d.cfg, afs, directory, "testDB", false, false)
+		_, err = cmd.RunImportCmd(time.Now(), d.cfg, afs, directory, "testDB", false, false, false)
 		require.NoError(t, err, "importing data should not produce an error")
 
 		// connect to the database
@@ -620,7 +620,7 @@ func (d *DatabaseTestSuite) TestGetNetworkSize() {
 	d.Run("Open Conn Dataset", func() {
 		t := d.T()
 		// import a dataset
-		_, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/open_conns/open/open_conn.log", "testDBzzzz", false, false)
+		_, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/open_conns/open/open_conn.log", "testDBzzzz", false, false, false)
 		require.NoError(t, err, "importing data should not produce an error")
 
 		// connect to the database

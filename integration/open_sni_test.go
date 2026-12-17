@@ -30,7 +30,7 @@ func TestOpenSNI(t *testing.T) {
 	cfg.Env.DBConnection = dockerInfo.clickhouseConnection
 
 	// // import data
-	results, err := cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/open_sni", "opensni", false, true)
+	results, err := cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/open_sni", "opensni", false, true, false)
 	require.NoError(t, err)
 	openSNISuite.importResults = results
 
