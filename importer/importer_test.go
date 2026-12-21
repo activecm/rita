@@ -56,7 +56,7 @@ func TestImportProgressBarCleanup(t *testing.T) {
 			const numImports = 10
 			for range numImports {
 				// none of these imports reach the database, so they don't need a connection
-				importer, err := NewImporter(&database.DB{}, &config.Config{}, time.Now(), 1, 1, 1)
+				importer, err := NewImporter(&database.DB{}, &config.Config{}, time.Now(), 1, 1, 1, false)
 				require.NoError(t, err)
 				importer.validateLogFilesCallback = test.validate
 				importer.importStartedCallback = test.importStarted

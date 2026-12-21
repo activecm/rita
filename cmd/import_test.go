@@ -119,7 +119,7 @@ func (c *CmdTestSuite) TestImportCommand() {
 	// texts shown next to rendered progress bars during import
 	progressOutput := []string{"Sifting IP connections", "Connection Analysis", "Seasoning", "DNS Analysis"}
 
-	// glyphs drawn by the mpb log parsing bar and the bubbletea progress bars                                                                                                          |
+	// glyphs drawn by the mpb log parsing bar and the bubbletea progress bars
 	barGlyphs := []string{"Log Parsing", "╢", "╟", "▌", "█", "░"}
 
 	tests := []struct {
@@ -190,7 +190,7 @@ func (c *CmdTestSuite) TestImportCommand() {
 					require.NotContains(t, output, text, "progress bars should not be rendered in quiet mode")
 				}
 				for _, glyph := range barGlyphs {
-				require.NotContains(t, output, glyph, "progress bar glyphs should not be rendered in quiet mode")
+					require.NotContains(t, output, glyph, "progress bar glyphs should not be rendered in quiet mode")
 				}
 				require.NotContains(t, output, "\x1b[", "terminal escape sequences should not be written in quiet mode")
 			} else {

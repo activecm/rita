@@ -405,13 +405,19 @@ func (importer *Importer) startDigesters(afs afero.Fs) {
 
 // startMetaDBFileTracker starts a goroutine to mark files as imported in MetaDB
 func (importer *Importer) startMetaDBFileTracker() {
+	logger := zlog.GetLogger()
 
 	importer.wg.MetaDB.Add(1)
 	go func() {
 		for metaDB := range importer.MetaDBChannel {
 			err := importer.markFileImportedCallback(metaDB.fileHash, metaDB.importID, metaDB.path)
 			if err != nil {
-				importer.ProgressLogger.Println("[WARNING] could not mark file as imported, path:", metaDB.path, err)
+				// the progress logger doesn't print anything in quiet mode
+				if importer.quiet {
+					logger.Warn().Err(err).Str("path", metaDB.path).Msg("could not mark file as imported")
+				} else {
+					importer.ProgressLogger.Println("[WARNING] could not mark file as imported, path:", metaDB.path, err)
+				}
 			}
 		}
 		importer.wg.MetaDB.Done()
