@@ -4,8 +4,10 @@ networks:
   rita-test-network: {}
 services:
   clickhouse:
-    image: clickhouse/clickhouse-server:24.1.8
+    image: clickhouse/clickhouse-server:26.8.38
     container_name: clickhouse_test
+    environment:
+      - CLICKHOUSE_SKIP_USER_SETUP=1
     healthcheck:
       test: wget --no-verbose --tries=1 --spider http://localhost:8123/ping || exit 1
       interval: 5s

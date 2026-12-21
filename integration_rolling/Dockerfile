@@ -13,13 +13,13 @@
 # FROM scratch as libfaketime
 # COPY --from=0 /usr/local/lib/faketime/libfaketimeMT.so.1 /faketime.so
 
-# FROM clickhouse/clickhouse-server:24.1.8-alpine as final
+# FROM clickhouse/clickhouse-server:26.8.38-alpine as final
 # ARG DEBIAN_FRONTEND=noninteractive
 # COPY --from=libfaketime  /faketime.so /lib/faketime.so
 # ENV LD_PRELOAD=/lib/faketime.so
 # ENTRYPOINT ["/entrypoint.sh"]
 
-FROM clickhouse/clickhouse-server:24.1.8
+FROM clickhouse/clickhouse-server:26.8.38
 COPY  ./init_ch.sh /docker-entrypoint-initdb.d/init_ch.sh
 
 # Install libfaketime

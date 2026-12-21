@@ -110,12 +110,13 @@ func (modifier *Modifier) detectRareSignature(ctx context.Context) error {
 	})
 
 	rows, err := modifier.Database.Conn.Query(chCtx, `--sql
-	WITH rare_sig_modifiers AS (
-		SELECT src, src_nuid, dst, dst_nuid, fqdn, 
-			   signature as modifier_value, 
-			   x.times_used_dst as times_used_dst, 
+	WITH all_rare_sigs AS (
+		SELECT src, src_nuid, dst, dst_nuid, fqdn,
+			   rs.signature as signature,
+			   rs.is_ja3 as is_ja3,
+			   x.times_used_dst as times_used_dst,
 			   x.times_used_fqdn as times_used_fqdn
-		FROM rare_signatures rs 
+		FROM rare_signatures rs
 		SEMI JOIN (
 			SELECT src, src_nuid, signature, uniqExactMerge(times_used_dst) as times_used_dst, uniqExactMerge(times_used_fqdn) as times_used_fqdn 
 			FROM rare_signatures
@@ -124,6 +125,16 @@ func (modifier *Modifier) detectRareSignature(ctx context.Context) error {
 			HAVING times_used_fqdn = 1 OR  times_used_dst = 1
 		) x ON rs.src = x.src AND rs.src_nuid = x.src_nuid AND rs.signature = x.signature
 		WHERE if(fqdn != '', times_used_fqdn = 1, times_used_dst = 1)
+	),
+	-- a connection can have several rare signatures, so pick one so that it stays the same each import
+	-- sorts user agents before ja3, then alphabetically
+	rare_sig_modifiers AS (
+		SELECT src, src_nuid, dst, dst_nuid, fqdn,
+			   argMin(signature, (is_ja3, signature)) as modifier_value,
+			   argMin(times_used_dst, (is_ja3, signature)) as times_used_dst,
+			   argMin(times_used_fqdn, (is_ja3, signature)) as times_used_fqdn
+		FROM all_rare_sigs
+		GROUP BY src, src_nuid, dst, dst_nuid, fqdn
 	)
 	SELECT hash, src, src_nuid, dst, dst_nuid, fqdn, 
 		   r.modifier_value as modifier_value, 
@@ -139,13 +150,13 @@ func (modifier *Modifier) detectRareSignature(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	defer rows.Close()
 
 	for rows.Next() {
 		select {
 		// abort this function if the context was cancelled
 		case <-ctx.Done():
 			logger.Warn().Msg("cancelling rare signature modifier query")
-			rows.Close()
 			return ctx.Err()
 		default:
 			var res analysis.ThreatMixtape
@@ -169,7 +180,9 @@ func (modifier *Modifier) detectRareSignature(ctx context.Context) error {
 			modifier.writer.WriteChannel <- &res
 		}
 	}
-	rows.Close()
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("could not read entries for rare signature modifier detection: %w", err)
+	}
 
 	return nil
 }
@@ -198,13 +211,13 @@ func (modifier *Modifier) detectMIMETypeMismatch(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	defer rows.Close()
 
 	for rows.Next() {
 		select {
 		// abort this function if the context was cancelled
 		case <-ctx.Done():
 			logger.Warn().Msg("cancelling MIME type/URI mismatch modifier query")
-			rows.Close()
 			return ctx.Err()
 		default:
 			var res analysis.ThreatMixtape
@@ -228,7 +241,9 @@ func (modifier *Modifier) detectMIMETypeMismatch(ctx context.Context) error {
 			modifier.writer.WriteChannel <- &res
 		}
 	}
-	rows.Close()
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("could not read entries for MIME type/URI mismatch modifier detection: %w", err)
+	}
 
 	return nil
 }

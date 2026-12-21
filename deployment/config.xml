@@ -2,6 +2,7 @@
     <profiles>
         <default>
             <mutations_sync>1</mutations_sync>
+            <async_insert>0</async_insert>
             <optimize_aggregation_in_order>1</optimize_aggregation_in_order>
         </default>
     </profiles>

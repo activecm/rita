@@ -207,6 +207,7 @@ func (db *DB) createMIMETypeURIsTable(ctx context.Context) error {
 		)
 		ENGINE = AggregatingMergeTree()
 		PRIMARY KEY (hour, hash, uri)
+		SETTINGS allow_dimensions_outside_sorting_key = 1
 	`)
 
 	if err != nil {
@@ -269,6 +270,7 @@ func (db *DB) createRareSignatureTable(ctx context.Context) error {
 		)
 		ENGINE = AggregatingMergeTree()
 		PRIMARY KEY (hour, src_nuid, src, dst, dst_nuid, fqdn, signature )
+		SETTINGS allow_dimensions_outside_sorting_key = 1
 	`)
 
 	if err != nil {
@@ -366,6 +368,7 @@ func (db *DB) createPortInfoTable(ctx context.Context) error {
 		)
 		ENGINE = AggregatingMergeTree()
 		PRIMARY KEY (hour, hash, dst_port, proto, service, conn_state, icmp_type, icmp_code)
+		SETTINGS allow_dimensions_outside_sorting_key = 1
 	`); err != nil {
 		return err
 	}

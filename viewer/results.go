@@ -184,6 +184,7 @@ func GetResults(db *database.DB, filter *Filter, currentPage, pageSize int, minT
 	if err != nil {
 		return nil, false, err
 	}
+	defer rows.Close()
 
 	var items []list.Item
 	for rows.Next() {
@@ -194,7 +195,9 @@ func GetResults(db *database.DB, filter *Filter, currentPage, pageSize int, minT
 		items = append(items, list.Item(&res))
 	}
 
-	rows.Close()
+	if err := rows.Err(); err != nil {
+		return nil, false, fmt.Errorf("could not read mixtape results for viewer: %w", err)
+	}
 
 	return items, appliedFilter, nil
 }
@@ -321,7 +324,7 @@ func BuildResultsQuery(filter *Filter, currentPage, pageSize int, minTimestamp t
 		}
 
 		if filter.Subdomains.Value != "" && filter.Subdomains.Operator != "" {
-			havingConditions = append(havingConditions, "subdomain_count "+filter.Subdomains.Operator+" {subdomains:Int64}")
+			havingConditions = append(havingConditions, "subdomains "+filter.Subdomains.Operator+" {subdomains:Int64}")
 			params["subdomains"] = filter.Subdomains.Value
 		}
 

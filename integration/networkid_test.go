@@ -2,6 +2,7 @@ package integration_test
 
 import (
 	"context"
+	"net"
 	"testing"
 	"time"
 
@@ -55,6 +56,12 @@ func TestNetworkID(t *testing.T) {
 	suite.Run(t, networkIDSuite)
 }
 
+func (it *NetworkIDSuite) TeardownSuite() {
+	it.T().Cleanup(func() {
+		require.NoError(it.T(), it.db.Close())
+	})
+}
+
 func (it *NetworkIDSuite) TestNetworkIDSeparation() {
 	t := it.T()
 
@@ -94,17 +101,18 @@ func (it *NetworkIDSuite) TestNetworkIDSeparation() {
 		GROUP BY src_nuid
 	`)
 	require.NoError(t, err, "retrieving the unique src IPs for each src nuid should not error")
+	defer rows.Close()
 
 	i := 0
 	for rows.Next() {
 		var srcNUID uuid.UUID
-		var srcIPs []string
+		var srcIPs []net.IP
 		err = rows.Scan(&srcNUID, &srcIPs)
 		require.NoError(t, err)
-		require.ElementsMatch(t, srcIPs, expectedSrcNUIDs[srcNUID])
+		require.ElementsMatch(t, ipStrings(srcIPs), expectedSrcNUIDs[srcNUID])
 		i++
 	}
-	rows.Close()
+	require.NoError(t, rows.Err())
 	require.EqualValues(t, len(expectedSrcNUIDs), i, "there should be %d unique src_nuids", len(expectedSrcNUIDs))
 
 	// verify that all expected destination nuids exist and have the right destination IPs
@@ -119,12 +127,14 @@ func (it *NetworkIDSuite) TestNetworkIDSeparation() {
 		GROUP BY dst_nuid
 	`)
 	require.NoError(t, err)
+	defer rows.Close()
 	i = 0
 	hadExternalID := false
 	for rows.Next() {
 		var dstNUID uuid.UUID
-		var dstIPs []string
-		err = rows.Scan(&dstNUID, &dstIPs)
+		var dstIPList []net.IP
+		err = rows.Scan(&dstNUID, &dstIPList)
+		dstIPs := ipStrings(dstIPList)
 		require.NoError(t, err)
 		if dstNUID.String() == "ffffffff-ffff-ffff-ffff-ffffffffffff" {
 			hadExternalID = true
@@ -134,7 +144,7 @@ func (it *NetworkIDSuite) TestNetworkIDSeparation() {
 		}
 		i++
 	}
-	rows.Close()
+	require.NoError(t, rows.Err())
 	require.EqualValues(t, 2, i, "there should be %d unique dst_nuids", 2)
 	require.True(t, hadExternalID, "external network ID should have appeared in results")
 

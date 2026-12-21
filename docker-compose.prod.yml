@@ -44,6 +44,9 @@ services:
   clickhouse:
     image: clickhouse/clickhouse-server:${CLICKHOUSE_VERSION?"Missing ClickHouse version"}
     container_name: rita-clickhouse
+    environment:
+      # WARNING: Remove this environment variable setting after creating a user in ClickHouse
+      - CLICKHOUSE_SKIP_USER_SETUP=1
     healthcheck:
       test: wget --no-verbose --tries=1 --spider http://localhost:8123/ping || exit 1
       interval: 3s
