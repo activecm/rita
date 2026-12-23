@@ -35,7 +35,7 @@ func TestNetworkID(t *testing.T) {
 	require.NoError(t, err, "updating config should not return an error")
 
 	// // import data
-	results, err := cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/dnscat2-ja3-strobe-agent", "dnscat2_ja3_strobe_agent", false, false)
+	results, err := cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/dnscat2-ja3-strobe-agent", "dnscat2_ja3_strobe_agent", false, false, false)
 	require.NoError(t, err)
 	networkIDSuite.importResults = results
 

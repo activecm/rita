@@ -17,10 +17,10 @@ import (
 func (c *CmdTestSuite) TestFormatListTable() {
 	require := require.New(c.T())
 
-	_, err := cmd.RunImportCmd(time.Now(), c.cfg, afero.NewOsFs(), "../test_data/valid_tsv", "dnscat", false, true)
+	_, err := cmd.RunImportCmd(time.Now(), c.cfg, afero.NewOsFs(), "../test_data/valid_tsv", "dnscat", false, true, false)
 	require.NoError(err, "importing dnscat data should not produce an error")
 
-	_, err = cmd.RunImportCmd(time.Now(), c.cfg, afero.NewOsFs(), "../test_data/proxy", "proxy", false, true)
+	_, err = cmd.RunImportCmd(time.Now(), c.cfg, afero.NewOsFs(), "../test_data/proxy", "proxy", false, true, false)
 	require.NoError(err, "importing proxy data should not produce an error")
 
 	// get droplet subnet
@@ -31,10 +31,10 @@ func (c *CmdTestSuite) TestFormatListTable() {
 	c.cfg.Filtering.InternalSubnets = append(c.cfg.Filtering.InternalSubnets, util.Subnet{IPNet: dropletSubnet})
 	c.cfg.Filtering.FilterExternalToInternal = false
 
-	_, err = cmd.RunImportCmd(time.Now(), c.cfg, afero.NewOsFs(), "../test_data/missing_host/2024-04-19", "fake_rolling", true, true)
+	_, err = cmd.RunImportCmd(time.Now(), c.cfg, afero.NewOsFs(), "../test_data/missing_host/2024-04-19", "fake_rolling", true, true, false)
 	require.NoError(err, "importing fake_rolling data should not produce an error")
 
-	_, err = cmd.RunImportCmd(time.Now(), c.cfg, afero.NewOsFs(), "../test_data/missing_host/2024-04-20", "fake_rolling", true, false)
+	_, err = cmd.RunImportCmd(time.Now(), c.cfg, afero.NewOsFs(), "../test_data/missing_host/2024-04-20", "fake_rolling", true, false, false)
 	require.NoError(err, "importing 2nd fake_rolling data should not produce an error")
 
 	// connect to server

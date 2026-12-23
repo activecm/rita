@@ -64,6 +64,7 @@ type Importer struct {
 	startWritersCallback     func(int)
 	closeWritersCallback     func()
 	markFileImportedCallback func(util.FixedString, util.FixedString, string) error
+	quiet                    bool
 }
 
 type EntryChans struct {
@@ -126,7 +127,7 @@ type WaitGroups struct {
 }
 
 // NewImporter creates and returns a new Importer object
-func NewImporter(db *database.DB, cfg *config.Config, importStartedAt time.Time, numDigesters int, numParsers int, numWriters int) (*Importer, error) {
+func NewImporter(db *database.DB, cfg *config.Config, importStartedAt time.Time, numDigesters int, numParsers int, numWriters int, quiet bool) (*Importer, error) {
 	logger := zlog.GetLogger()
 
 	// create channels to hold the network traffic entries
@@ -202,6 +203,7 @@ func NewImporter(db *database.DB, cfg *config.Config, importStartedAt time.Time,
 		startWritersCallback:     logWriters.startWriters,
 		closeWritersCallback:     logWriters.closeWriters,
 		markFileImportedCallback: db.MarkFileImportedInMetaDB,
+		quiet:                    quiet,
 	}, nil
 }
 
@@ -233,7 +235,11 @@ func (importer *Importer) Import(afs afero.Fs, files map[string][]string) error 
 	}
 
 	// create the progress bar immediately before import starts so that it is not created if there are no files to import
-	importer.ProgressBar = mpb.New(mpb.WithWidth(64))
+	progressBarOpts := []mpb.ContainerOption{mpb.WithWidth(64)}
+	if importer.quiet {
+		progressBarOpts = append(progressBarOpts, mpb.WithOutput(nil))
+	}
+	importer.ProgressBar = mpb.New(progressBarOpts...)
 	defer importer.ProgressBar.Shutdown()
 	importer.ProgressLogger = log.New(importer.ProgressBar, "", 0)
 
@@ -399,13 +405,19 @@ func (importer *Importer) startDigesters(afs afero.Fs) {
 
 // startMetaDBFileTracker starts a goroutine to mark files as imported in MetaDB
 func (importer *Importer) startMetaDBFileTracker() {
+	logger := zlog.GetLogger()
 
 	importer.wg.MetaDB.Add(1)
 	go func() {
 		for metaDB := range importer.MetaDBChannel {
 			err := importer.markFileImportedCallback(metaDB.fileHash, metaDB.importID, metaDB.path)
 			if err != nil {
-				importer.ProgressLogger.Println("[WARNING] could not mark file as imported, path:", metaDB.path, err)
+				// the progress logger doesn't print anything in quiet mode
+				if importer.quiet {
+					logger.Warn().Err(err).Str("path", metaDB.path).Msg("could not mark file as imported")
+				} else {
+					importer.ProgressLogger.Println("[WARNING] could not mark file as imported, path:", metaDB.path, err)
+				}
 			}
 		}
 		importer.wg.MetaDB.Done()
@@ -590,7 +602,7 @@ func (importer *Importer) season() error {
 		progressbar.NewBar(sslBarName, sslID, progress.New(gradient)),
 		progressbar.NewBar(httpBarName, httpID, progress.New(gradient)))
 	spinners = append(spinners, progressbar.NewSpinner("Sifting IP connections...", connSpinnerID))
-	bars := progressbar.New(ctx, barList, spinners)
+	bars := progressbar.New(ctx, barList, spinners, importer.quiet)
 
 	linkingErrGroup.Go(func() error {
 		_, err := bars.Run()

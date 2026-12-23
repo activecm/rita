@@ -79,7 +79,7 @@ func (it *FilterTestSuite) TestNeverIncludeSubnets() {
 	require.Contains(t, cfg.Filtering.NeverIncludedSubnets, util.NewSubnet(&net.IPNet{IP: net.IP{10, 55, 100, 0}, Mask: net.IPMask{255, 255, 255, 0}}))
 
 	// // import data
-	_, err = cmd.RunImportCmd(time.Now(), cfg, afs2, "../test_data/valid_tsv", "never_include_subnet", false, true)
+	_, err = cmd.RunImportCmd(time.Now(), cfg, afs2, "../test_data/valid_tsv", "never_include_subnet", false, true, false)
 	require.NoError(t, err)
 
 	// connect to database
@@ -175,7 +175,7 @@ func (it *FilterTestSuite) TestNeverIncludeDomains() {
 	require.Contains(t, cfg.Filtering.NeverIncludedDomains, "businessinsider.com")
 
 	// // import data
-	_, err = cmd.RunImportCmd(time.Now(), cfg, afs2, "../test_data/valid_tsv", "never_include_domain", false, true)
+	_, err = cmd.RunImportCmd(time.Now(), cfg, afs2, "../test_data/valid_tsv", "never_include_domain", false, true, false)
 	require.NoError(t, err)
 
 	// connect to database
@@ -286,7 +286,7 @@ func (it *FilterTestSuite) TestAlwaysIncludeSubnets() {
 	require.Contains(t, cfg.Filtering.AlwaysIncludedSubnets, util.NewSubnet(&net.IPNet{IP: net.IP{10, 55, 100, 0}, Mask: net.IPMask{255, 255, 255, 0}}), "always included subnets should contain 10.55.100.0/24")
 
 	// // import data
-	_, err = cmd.RunImportCmd(time.Now(), cfg, afs2, "../test_data/valid_tsv", "always_include_subnet", false, true)
+	_, err = cmd.RunImportCmd(time.Now(), cfg, afs2, "../test_data/valid_tsv", "always_include_subnet", false, true, false)
 	require.NoError(t, err)
 
 	// connect to database
@@ -389,7 +389,7 @@ func (it *FilterTestSuite) TestAlwaysIncludeDomains() {
 	require.Contains(t, cfg.Filtering.AlwaysIncludedDomains, "analytics.businessinsider.com")
 
 	// // import data
-	_, err = cmd.RunImportCmd(time.Now(), cfg, afs2, "../test_data/valid_tsv", "always_include_domain", false, true)
+	_, err = cmd.RunImportCmd(time.Now(), cfg, afs2, "../test_data/valid_tsv", "always_include_domain", false, true, false)
 	require.NoError(t, err)
 
 	// connect to database
@@ -503,7 +503,7 @@ func (it *FilterTestSuite) TestFilterExternalToInternal() {
 	require.False(t, cfg.Filtering.FilterExternalToInternal)
 
 	// // import data
-	importResults, err := cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/valid_tsv", "filter_ext_to_int", false, true)
+	importResults, err := cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/valid_tsv", "filter_ext_to_int", false, true, false)
 	require.NoError(t, err)
 
 	// connect to database
@@ -628,7 +628,7 @@ func (it *FilterTestSuite) TestFilterExternalToInternal() {
 	require.False(t, notFromConn, "min and max timestamps should be from conn table")
 	require.False(t, useCurrentTime, "first seen analysis should not use the current time")
 
-	analyzer, err := analysis.NewAnalyzer(db, cfg, importResults.ImportID[0], minTS, maxTS, minTSBeacon, maxTSBeacon, useCurrentTime, false)
+	analyzer, err := analysis.NewAnalyzer(db, cfg, importResults.ImportID[0], minTS, maxTS, minTSBeacon, maxTSBeacon, useCurrentTime, false, false)
 	require.NoError(t, err)
 
 	ctx := context.Background()
@@ -637,7 +637,7 @@ func (it *FilterTestSuite) TestFilterExternalToInternal() {
 	// create progress bars
 	bars := progressbar.New(ctx, []*progressbar.ProgressBar{
 		progressbar.NewBar("IP Connection Analysis ", 2, progress.New(progress.WithDefaultGradient())),
-	}, []progressbar.Spinner{})
+	}, []progressbar.Spinner{}, false)
 
 	type foundEntry struct {
 		PortProtoService string

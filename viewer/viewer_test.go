@@ -53,7 +53,7 @@ func (s *ViewerTestSuite) SetupSuite() {
 	cfg.Env.DBConnection = s.clickhouseConnection
 
 	// // import data
-	_, err = cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/valid_tsv", "dnscat2_ja3_strobe", false, true)
+	_, err = cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/valid_tsv", "dnscat2_ja3_strobe", false, true, false)
 	require.NoError(t, err)
 
 	// connect to database

@@ -194,7 +194,7 @@ func (d *DatabaseTestSuite) TestCloseIsIdempotent() {
 func (d *DatabaseTestSuite) TestDeleteSensorDB() {
 	d.Run("Drop Existing Database", func() {
 		t := d.T()
-		_, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/valid_tsv", "testDB", false, false)
+		_, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/valid_tsv", "testDB", false, false, false)
 		require.NoError(t, err, "importing data should not produce an error")
 
 		db, err := database.ConnectToDB(context.Background(), "testDB", d.cfg, nil)
@@ -288,7 +288,7 @@ func (d *DatabaseTestSuite) TestDropMultipleSensorDatabases() {
 
 		for _, dbName := range databases {
 			// create a database name with no prefix or suffix
-			_, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/valid_tsv", dbName, false, false)
+			_, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/valid_tsv", dbName, false, false, false)
 			require.NoError(t, err, "importing data should not produce an error")
 
 		}
@@ -370,9 +370,9 @@ func (d *DatabaseTestSuite) TestDropMultipleSensorDatabases() {
 func (d *DatabaseTestSuite) TestListImportDatabases() {
 	d.Run("List Databases", func() {
 		t := d.T()
-		_, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/valid_tsv", "testDB", false, true)
+		_, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/valid_tsv", "testDB", false, true, false)
 		require.NoError(t, err, "importing data should not produce an error")
-		_, err = cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/valid_tsv", "testDB2", false, true)
+		_, err = cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/valid_tsv", "testDB2", false, true, false)
 		require.NoError(t, err, "importing data should not produce an error")
 
 		dbs, err := d.server.ListImportDatabases()
@@ -393,7 +393,7 @@ func (d *DatabaseTestSuite) TestListImportDatabases() {
 
 	d.Run("Missing Metadatabase", func() {
 		t := d.T()
-		_, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/valid_tsv", "testDB", false, false)
+		_, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/valid_tsv", "testDB", false, false, false)
 		require.NoError(t, err, "importing data should not produce an error")
 
 		err = d.server.Conn.Exec(context.Background(), "DROP DATABASE IF EXISTS metadatabase")
@@ -408,7 +408,7 @@ func (d *DatabaseTestSuite) TestListImportDatabases() {
 func (d *DatabaseTestSuite) TestGetRollingStatus() {
 	d.Run("Get Status of Rolling Database", func() {
 		t := d.T()
-		_, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/valid_tsv", "testDB", true, false)
+		_, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/valid_tsv", "testDB", true, false, false)
 		require.NoError(t, err, "importing data should not produce an error")
 
 		status, err := database.GetRollingStatus(context.Background(), d.server.Conn, "testDB")
@@ -419,7 +419,7 @@ func (d *DatabaseTestSuite) TestGetRollingStatus() {
 
 	d.Run("Get Status of Non-Rolling Database", func() {
 		t := d.T()
-		_, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/valid_tsv", "testDB", false, false)
+		_, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/valid_tsv", "testDB", false, false, false)
 		require.NoError(t, err, "importing data should not produce an error")
 
 		status, err := database.GetRollingStatus(context.Background(), d.server.Conn, "testDB")
@@ -440,7 +440,7 @@ func (d *DatabaseTestSuite) TestGetRollingStatus() {
 func (d *DatabaseTestSuite) TestDatabaseExists() {
 	d.Run("Database Exists", func() {
 		t := d.T()
-		_, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/valid_tsv", "testDB", false, false)
+		_, err := cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), "../test_data/valid_tsv", "testDB", false, false, false)
 		require.NoError(t, err, "importing data should not produce an error")
 
 		exists, err := database.DatabaseExists(context.Background(), d.server.Conn, "testDB")

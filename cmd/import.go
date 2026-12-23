@@ -79,6 +79,13 @@ var ImportCommand = &cli.Command{
 			Value:    false,
 			Required: false,
 		},
+		&cli.BoolFlag{
+			Name:     "quiet",
+			Aliases:  []string{"q"},
+			Usage:    "disable progress bar rendering",
+			Value:    false,
+			Required: false,
+		},
 		ConfigFlag(false),
 	},
 	Action: func(cCtx *cli.Context) error {
@@ -96,7 +103,7 @@ var ImportCommand = &cli.Command{
 		startTime := time.Now()
 
 		// run import command
-		_, err = RunImportCmd(startTime, cfg, afs, cCtx.String("logs"), cCtx.String("database"), cCtx.Bool("rolling"), cCtx.Bool("rebuild"))
+		_, err = RunImportCmd(startTime, cfg, afs, cCtx.String("logs"), cCtx.String("database"), cCtx.Bool("rolling"), cCtx.Bool("rebuild"), cCtx.Bool("quiet"))
 		if err != nil {
 			return err
 		}
@@ -122,7 +129,7 @@ type ImportResults struct {
 	ImportTimestamps []ImportTimestamps
 }
 
-func RunImportCmd(startTime time.Time, cfg *config.Config, afs afero.Fs, logDir string, dbName string, rolling bool, rebuild bool) (ImportResults, error) {
+func RunImportCmd(startTime time.Time, cfg *config.Config, afs afero.Fs, logDir string, dbName string, rolling bool, rebuild bool, quiet bool) (ImportResults, error) {
 	availableCores := GetAvailableCores(runtime.NumCPU())
 	if availableCores > 2 {
 		runtime.GOMAXPROCS(availableCores)
@@ -215,7 +222,7 @@ func RunImportCmd(startTime time.Time, cfg *config.Config, afs afero.Fs, logDir 
 			}
 
 			// set up new importer
-			importer, err := i.NewImporter(db, cfg, importStartedAt, numDigesters, numParsers, numWriters)
+			importer, err := i.NewImporter(db, cfg, importStartedAt, numDigesters, numParsers, numWriters, quiet)
 			if err != nil {
 				return importResults, err
 			}
@@ -267,7 +274,7 @@ func RunImportCmd(startTime time.Time, cfg *config.Config, afs afero.Fs, logDir 
 			logger.Debug().Time("min_ts", minTS).Time("max_ts", maxTS).Time("min_beacon_ts", minTSBeacon).Time("max_beacon_ts", maxTSBeacon).Bool("skip_beaconing", missingBeaconTS).Msg("timestamps used in analysis")
 
 			// set up new analyzer
-			analyzer, err := analysis.NewAnalyzer(db, cfg, importer.ImportID, minTS, maxTS, minTSBeacon, maxTSBeacon, useCurrentTime, missingBeaconTS)
+			analyzer, err := analysis.NewAnalyzer(db, cfg, importer.ImportID, minTS, maxTS, minTSBeacon, maxTSBeacon, useCurrentTime, missingBeaconTS, quiet)
 			if err != nil {
 				return importResults, err
 			}

@@ -110,7 +110,7 @@ func (d *TTLTestSuite) TestHistoricalFirstSeen() {
 	require.NoError(t, err)
 
 	// import the mock data
-	_, err = cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), logDir, "test_historical", true, true)
+	_, err = cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), logDir, "test_historical", true, true, false)
 	require.NoError(t, err, "importing data should not produce an error")
 
 	type res struct {
@@ -155,7 +155,7 @@ func (d *TTLTestSuite) TestHistoricalFirstSeen() {
 	}
 
 	// import the future mock data
-	_, err = cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), futureLogDir, "test_historical", true, true)
+	_, err = cmd.RunImportCmd(time.Now(), d.cfg, afero.NewOsFs(), futureLogDir, "test_historical", true, true, false)
 	require.NoError(t, err, "importing data should not produce an error")
 
 	// make sure that all of the destinations are still there

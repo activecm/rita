@@ -71,7 +71,7 @@ func (analyzer *Analyzer) Spagoop(ctx context.Context) error {
 		progressbar.NewBar("SNI Connection Analysis", 1, progress.New(progress.WithDefaultGradient())),
 		progressbar.NewBar("IP Connection Analysis ", 2, progress.New(progress.WithDefaultGradient())),
 		progressbar.NewBar("DNS Analysis           ", 3, progress.New(progress.WithDefaultGradient())),
-	}, []progressbar.Spinner{})
+	}, []progressbar.Spinner{}, analyzer.quiet)
 
 	// if !analyzer.minTS.IsZero() && !analyzer.maxTS.IsZero() {
 	logger.Debug().Msg("Starting to get unique SNI connections")

@@ -125,7 +125,7 @@ func TestImportClosesConnectionPools(t *testing.T) {
 
 	before := countOpenConnectionPools()
 
-	_, err = cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/valid_tsv", "conn_pool_cleanup", false, false)
+	_, err = cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/valid_tsv", "conn_pool_cleanup", false, false, false)
 	require.NoError(t, err)
 
 	// closing a pool signals its goroutine to exit, so give it a moment to return
@@ -135,7 +135,7 @@ func TestImportClosesConnectionPools(t *testing.T) {
 }
 
 // countOpenConnectionPools returns the number of open ClickHouse connection pools in the process.
-// Each pool runs one startAutoCloseIdleConnections goroutine until it is closed
+// Each pool runs one runDrainPool goroutine until it is closed
 func countOpenConnectionPools() int {
 	buf := make([]byte, 1<<20)
 	for {
@@ -149,7 +149,7 @@ func countOpenConnectionPools() int {
 
 	count := 0
 	for _, stack := range bytes.Split(buf, []byte("\n\n")) {
-		if bytes.Contains(stack, []byte(").startAutoCloseIdleConnections(")) {
+		if bytes.Contains(stack, []byte(").runDrainPool(")) {
 			count++
 		}
 	}
