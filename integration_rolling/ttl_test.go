@@ -181,7 +181,7 @@ func (d *TTLTestSuite) TestTableTTLs() {
 				// fmt.Println("TEST TIME", importData.importStartTime, "ACTUAL", time.Now().UTC().Add(importData.age), importData.age, tc.buffer)
 
 				// import the mock data
-				_, err := cmd.RunImportCmd(importData.importStartTime, d.cfg, test.afs, importData.directory, dbName, test.rolling, rebuild)
+				_, err := cmd.RunImportCmd(importData.importStartTime, d.cfg, test.afs, importData.directory, dbName, test.rolling, rebuild, false)
 				require.NoError(t, err, "importing data should not produce an error")
 			}
 		})

@@ -318,6 +318,7 @@ func (db *DB) createUconnTable(ctx context.Context) error {
 		last_seen AggregateFunction(max, DateTime())
 	) ENGINE = AggregatingMergeTree()
 	ORDER BY (hour, dst_nuid, src_nuid, src, dst, hash)
+	SETTINGS allow_dimensions_outside_sorting_key = 1
 	`)
 	if err != nil {
 		return err
@@ -895,7 +896,8 @@ func (db *DB) createTLSProtoTable(ctx context.Context) error {
 		validation_status String,
 		count AggregateFunction(count, UInt64)
 	) ENGINE = AggregatingMergeTree()
-	ORDER BY (hour, hash, ja3, version, validation_status);
+	ORDER BY (hour, hash, ja3, version, validation_status)
+	SETTINGS allow_dimensions_outside_sorting_key = 1;
 	`)
 	if err != nil {
 		return err
@@ -936,7 +938,8 @@ func (db *DB) createHTTPProtoTable(ctx context.Context) error {
 		dst_mime_types AggregateFunction(groupUniqArray, String),
 		count AggregateFunction(count, UInt64)
 	) ENGINE = AggregatingMergeTree()
-	ORDER BY (hour, hash, method, useragent, referrer, uri);
+	ORDER BY (hour, hash, method, useragent, referrer, uri)
+	SETTINGS allow_dimensions_outside_sorting_key = 1;
 	`); err != nil {
 		return err
 	}
@@ -998,6 +1001,7 @@ func (db *DB) createUSNIConnTable(ctx context.Context) error {
 	)
 	ENGINE = AggregatingMergeTree()
 	ORDER BY (hour, http, src, src_nuid, src_local, fqdn, hash)
+	SETTINGS allow_dimensions_outside_sorting_key = 1
 	`)
 	if err != nil {
 		return err
@@ -1378,7 +1382,8 @@ func (db *DB) createExplodedDNSTable(ctx context.Context) error {
 		subdomains AggregateFunction(uniqExact, String),
 		visits AggregateFunction(count, UInt64)
 	) ENGINE = AggregatingMergeTree()
-	PRIMARY KEY (hour, tld, fqdn) 
+	PRIMARY KEY (hour, tld, fqdn)
+	SETTINGS allow_dimensions_outside_sorting_key = 1
 	`)
 	if err != nil {
 		return err

@@ -67,12 +67,16 @@ func NewSpinner(name string, id int) Spinner {
 	return Spinner{name: name, id: id, spinner: s}
 }
 
-func New(ctx context.Context, bars []*ProgressBar, spinners []Spinner) *tea.Program {
+func New(ctx context.Context, bars []*ProgressBar, spinners []Spinner, quietMode bool) *tea.Program {
+	opts := []tea.ProgramOption{tea.WithInput(nil)}
+	if quietMode {
+		opts = append(opts, tea.WithoutRenderer())
+	}
 	return tea.NewProgram(&ProgressModel{
 		ProgressBars: bars,
 		Spinners:     spinners,
 		ctx:          ctx,
-	}, tea.WithInput(nil))
+	}, opts...)
 }
 
 type tickMsg string

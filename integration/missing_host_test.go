@@ -63,7 +63,7 @@ func TestMissingHost(t *testing.T) {
 	require.False(t, cfg.Filtering.FilterExternalToInternal)
 
 	// // import data
-	results, err := cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/missing_host", "missing_host", false, true)
+	results, err := cmd.RunImportCmd(time.Now(), cfg, afs, "../test_data/missing_host", "missing_host", false, true, false)
 	require.NoError(t, err)
 	missingHostSuite.importResults = results
 	require.Len(t, results.ImportID, 72, "there should be 72 hours of imports, each with their own unique import ID")

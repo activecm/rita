@@ -170,7 +170,7 @@ func (c *CmdTestSuite) TestRunDeleteCmd() {
 			importStartedAt := time.Now()
 			// import all dbs
 			for _, db := range test.dbs {
-				importResults, err := cmd.RunImportCmd(importStartedAt, c.cfg, test.afs, db.logDir, db.name, false, true)
+				importResults, err := cmd.RunImportCmd(importStartedAt, c.cfg, test.afs, db.logDir, db.name, false, true, false)
 				require.NoError(t, err, "running import command should not produce an error")
 				require.NotNil(t, importResults, "import results should not be nil")
 			}

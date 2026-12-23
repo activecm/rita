@@ -105,7 +105,9 @@ func (w *BulkWriter) Close() {
 	// tell workers that no more data will be sent on this channel
 	close(w.WriteChannel)
 	// mark the channel as closed
+	w.mu.Lock()
 	w.closed = true
+	w.mu.Unlock()
 	// notify workers that the channel is closed
 	w.cond.Broadcast()
 	// wait for the errgroup
